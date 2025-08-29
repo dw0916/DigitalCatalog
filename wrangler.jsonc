@@ -1,34 +1,30 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "webapp",
+  "name": "activbook-flipbook",
   "compatibility_date": "2025-08-29",
   "pages_build_output_dir": "./dist",
   "compatibility_flags": [
     "nodejs_compat"
   ]
-  // "vars": {
-  //   "MY_VAR": "my-variable"
-  // },
-  // "kv_namespaces": [
-  //   {
-  //     "binding": "MY_KV_NAMESPACE",
-  //     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  //   }
-  // ],
+  // Storage bindings commented out for now - need to create actual resources
   // "r2_buckets": [
   //   {
-  //     "binding": "MY_BUCKET",
-  //     "bucket_name": "my-bucket"
+  //     "binding": "CATALOG_BUCKET",
+  //     "bucket_name": "activbook-catalogs"
+  //   }
+  // ],
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "CATALOG_KV",
+  //     "id": "YOUR_KV_ID_HERE",
+  //     "preview_id": "YOUR_PREVIEW_KV_ID_HERE"
   //   }
   // ],
   // "d1_databases": [
   //   {
-  //     "binding": "MY_DB",
-  //     "database_name": "my-database",
-  //     "database_id": ""
+  //     "binding": "CATALOG_DB",
+  //     "database_name": "activbook-catalog-db",
+  //     "database_id": "YOUR_D1_ID_HERE"
   //   }
-  // ],
-  // "ai": {
-  //   "binding": "AI"
-  // }
+  // ]
 }

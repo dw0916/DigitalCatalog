@@ -1,11 +1,17 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { serveStatic } from 'hono/cloudflare-workers'
+import uploadApi from './upload-api'
+import uploadUI from './upload-ui'
 
 const app = new Hono()
 
 // Enable CORS
 app.use('/api/*', cors())
+
+// Mount upload API and UI
+app.route('/', uploadApi)
+app.route('/', uploadUI)
 
 // Serve static files - CRITICAL for Cloudflare Pages
 app.use('/static/*', serveStatic({ root: './public' }))

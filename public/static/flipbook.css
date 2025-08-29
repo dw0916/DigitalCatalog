@@ -1,0 +1,276 @@
+/* Flipbook Core Styles */
+.flipbook {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+/* Page Styles */
+.flipbook .page {
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 0 8px 8px 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.flipbook .page.odd {
+  border-radius: 8px 0 0 8px;
+}
+
+/* Page Content */
+.page-content {
+  width: 100%;
+  height: 100%;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.01) 50%, transparent 100%);
+}
+
+/* Page Gradient Overlay */
+.page-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.page.odd .page-gradient {
+  background: linear-gradient(to right, rgba(0,0,0,0.05) 0%, transparent 10%);
+}
+
+.page.even .page-gradient {
+  background: linear-gradient(to left, rgba(0,0,0,0.05) 0%, transparent 10%);
+}
+
+/* Turn.js Specific Styles */
+.flipbook .turn-page {
+  background-color: white;
+  background-size: cover;
+  background-position: center;
+}
+
+.flipbook .shadow,
+.flipbook.shadow {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.flipbook .even .gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -webkit-gradient(linear, left top, right top, color-stop(0%, rgba(0,0,0,0)), color-stop(100%, rgba(0,0,0,0.2)));
+  background-image: -webkit-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -moz-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -ms-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -o-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+}
+
+.flipbook .odd .gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -webkit-gradient(linear, right top, left top, color-stop(0%, rgba(0,0,0,0)), color-stop(100%, rgba(0,0,0,0.2)));
+  background-image: -webkit-linear-gradient(right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -moz-linear-gradient(right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -ms-linear-gradient(right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+  background-image: -o-linear-gradient(right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 100%);
+}
+
+/* Hard Page Effect */
+.flipbook .page.hard {
+  background: #f8f8f8 !important;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+  font-weight: bold;
+}
+
+/* Page Flip Animation */
+.flipbook .page.turning {
+  transition: none;
+}
+
+/* Zoom Levels */
+.flipbook-zoom-75 {
+  transform: scale(0.75);
+  transition: transform 0.3s ease;
+}
+
+.flipbook-zoom-100 {
+  transform: scale(1);
+  transition: transform 0.3s ease;
+}
+
+.flipbook-zoom-125 {
+  transform: scale(1.25);
+  transition: transform 0.3s ease;
+}
+
+.flipbook-zoom-150 {
+  transform: scale(1.5);
+  transition: transform 0.3s ease;
+}
+
+/* Thumbnail Styles */
+.thumbnail {
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  border-radius: 4px;
+  overflow: hidden;
+  aspect-ratio: 3/4;
+}
+
+.thumbnail:hover {
+  border-color: #1E3A8A;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.thumbnail.active {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5,150,105,0.2);
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .flipbook {
+    width: 100% !important;
+    height: auto !important;
+  }
+  
+  .page-content {
+    padding: 20px;
+  }
+  
+  .flipbook .page {
+    border-radius: 4px !important;
+  }
+}
+
+/* Loading Animation */
+.page-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+}
+
+.page-loading:after {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 5px;
+  border-radius: 50%;
+  border: 3px solid #1E3A8A;
+  border-color: #1E3A8A transparent #1E3A8A transparent;
+  animation: page-loading 1.2s linear infinite;
+}
+
+@keyframes page-loading {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fullscreen Styles */
+.fullscreen-mode {
+  background: #1a1a1a !important;
+}
+
+.fullscreen-mode #header {
+  background: rgba(0,0,0,0.9) !important;
+}
+
+.fullscreen-mode #header * {
+  color: white !important;
+}
+
+.fullscreen-mode #header .bg-gray-100 {
+  background: rgba(255,255,255,0.1) !important;
+}
+
+/* Touch Interaction Hints */
+.touch-hint {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(30,58,138,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  animation: pulse 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Page Numbers */
+.page-number {
+  position: absolute;
+  bottom: 20px;
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.page.odd .page-number {
+  left: 20px;
+}
+
+.page.even .page-number {
+  right: 20px;
+}
+
+/* Custom Scrollbar for Thumbnails */
+#thumbnailGrid::-webkit-scrollbar {
+  height: 6px;
+}
+
+#thumbnailGrid::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+#thumbnailGrid::-webkit-scrollbar-thumb {
+  background: #1E3A8A;
+  border-radius: 3px;
+}
+
+#thumbnailGrid::-webkit-scrollbar-thumb:hover {
+  background: #059669;
+}

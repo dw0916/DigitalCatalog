@@ -1,21 +1,154 @@
-```txt
-npm install
-npm run dev
+# 액티부키 디지털 카탈로그 플립북
+
+## 🎯 프로젝트 개요
+- **프로젝트명**: Activbook Interactive Flipbook Catalog
+- **목표**: 전문적인 기업용 디지털 카탈로그를 3D 책장 넘기는 형태의 웹 애플리케이션으로 구현
+- **주요 기능**: 
+  - 3D 플립북 효과 (Turn.js 기반)
+  - 멀티 디바이스 지원 (데스크톱/태블릿/모바일)
+  - 터치 제스처 지원
+  - 확대/축소 및 전체화면 모드
+  - 페이지 네비게이션 및 썸네일
+  - 읽은 위치 자동 저장
+
+## 🌐 서비스 URL
+- **개발 서버**: https://3000-imiwdvutakadlbx21g419.e2b.dev
+- **프로덕션**: 배포 준비 중
+- **GitHub**: 미연동
+
+## 📚 현재 구현된 기능
+1. ✅ **3D 플립북 엔진**
+   - Turn.js 라이브러리를 활용한 자연스러운 페이지 넘김 효과
+   - 하드커버 효과 및 그라데이션 쉐도우 적용
+   - 싱글/더블 페이지 뷰 자동 전환
+
+2. ✅ **20페이지 카탈로그 콘텐츠**
+   - 표지 (1페이지)
+   - 회사 소개 (3페이지)
+   - 핵심 가치 (2페이지)
+   - 서비스 소개 (4페이지)
+   - 제품 포트폴리오 (4페이지)
+   - 성공 사례 (3페이지)
+   - 파트너십 (2페이지)
+   - 연락처 (1페이지)
+
+3. ✅ **사용자 인터페이스**
+   - 상단 네비게이션 바 (페이지 이동, 확대/축소, 전체화면)
+   - 페이지 번호 직접 입력
+   - 키보드 네비게이션 (좌우 화살표)
+   - 모바일 메뉴
+
+4. ✅ **반응형 디자인**
+   - 데스크톱: 더블 페이지 뷰
+   - 모바일/태블릿: 싱글 페이지 뷰
+   - 터치 스와이프 제스처 지원
+   - 화면 크기별 최적화
+
+5. ✅ **성능 최적화**
+   - CDN 기반 라이브러리 로딩
+   - 경량 Hono 프레임워크 사용
+   - Cloudflare Workers 엣지 배포 준비
+
+## 🎨 디자인 시스템
+- **브랜드 컬러**:
+  - Deep Blue: #1E3A8A
+  - Green: #059669
+  - Dark: #1e293b
+  - Light: #f8fafc
+- **타이포그래피**: System Font Stack
+- **레이아웃**: TailwindCSS 기반 반응형 그리드
+
+## 🏗️ 기술 스택
+- **백엔드**: Hono Framework + TypeScript
+- **프론트엔드**: jQuery + Turn.js + TailwindCSS
+- **배포**: Cloudflare Pages/Workers
+- **개발 도구**: Vite, Wrangler, PM2
+
+## 📂 데이터 아키텍처
+- **데이터 모델**: 정적 페이지 템플릿 시스템
+- **저장소**: LocalStorage (읽은 위치 저장)
+- **API**: `/api/catalog` - 카탈로그 메타데이터 제공
+
+## 📖 사용자 가이드
+
+### 데스크톱 사용법
+1. **페이지 넘기기**: 페이지 모서리를 클릭하거나 드래그
+2. **키보드**: 좌우 화살표 키로 이동
+3. **페이지 이동**: 상단 페이지 번호 입력 또는 좌우 버튼 클릭
+4. **확대/축소**: 상단 돋보기 버튼 사용
+5. **전체화면**: F 키 또는 전체화면 버튼 클릭
+
+### 모바일 사용법
+1. **페이지 넘기기**: 좌우 스와이프
+2. **메뉴**: 우측 상단 햄버거 메뉴
+3. **터치 힌트**: 첫 접속시 3초간 표시
+
+## 🚀 개발 환경 실행
+
+```bash
+# 프로젝트 디렉토리 이동
+cd /home/user/webapp
+
+# 빌드
+npm run build
+
+# PM2로 실행
+pm2 start ecosystem.config.cjs
+
+# 서비스 확인
+curl http://localhost:3000
 ```
 
-```txt
-npm run deploy
-```
+## 📦 주요 API 엔드포인트
 
-[For generating/synchronizing types based on your Worker configuration run](https://developers.cloudflare.com/workers/wrangler/commands/#types):
+| 경로 | 설명 | 응답 형식 |
+|------|------|----------|
+| `/` | 메인 플립북 애플리케이션 | HTML |
+| `/api/catalog` | 카탈로그 메타데이터 | JSON |
+| `/static/*` | 정적 파일 (CSS, JS, 이미지) | 파일 |
 
-```txt
-npm run cf-typegen
-```
+## 🔄 미구현 기능
+- [ ] PDF 다운로드 기능
+- [ ] 소셜 미디어 공유
+- [ ] 페이지 썸네일 갤러리
+- [ ] 북마크 기능
+- [ ] 검색 기능
+- [ ] 다국어 지원
 
-Pass the `CloudflareBindings` as generics when instantiation `Hono`:
+## 💡 권장 개발 사항
+1. **콘텐츠 관리 시스템 (CMS) 통합**
+   - Cloudflare D1 데이터베이스 연동
+   - 동적 콘텐츠 업데이트 기능
 
-```ts
-// src/index.ts
-const app = new Hono<{ Bindings: CloudflareBindings }>()
-```
+2. **미디어 최적화**
+   - 고해상도 이미지 레이지 로딩
+   - WebP 포맷 지원
+   - Cloudflare R2 스토리지 활용
+
+3. **분석 및 추적**
+   - 페이지별 체류 시간 분석
+   - 사용자 인터랙션 히트맵
+   - Google Analytics 통합
+
+4. **접근성 개선**
+   - 스크린 리더 지원
+   - 키보드 전용 네비게이션 강화
+   - WCAG 2.1 준수
+
+5. **프로덕션 배포**
+   - Cloudflare Pages 배포 설정
+   - 커스텀 도메인 연결
+   - SSL 인증서 설정
+
+## 🛠️ 배포 상태
+- **플랫폼**: Cloudflare Pages (준비 완료)
+- **상태**: ✅ 개발 완료, 배포 대기 중
+- **기술 스택**: Hono + TypeScript + Turn.js + TailwindCSS
+- **최종 업데이트**: 2025-08-29
+
+## 📝 버전 히스토리
+- v1.0.0 (2025-08-29): 초기 릴리즈
+  - 3D 플립북 기능 구현
+  - 20페이지 카탈로그 콘텐츠
+  - 반응형 디자인 적용
+  - 터치 제스처 지원

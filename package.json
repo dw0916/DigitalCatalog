@@ -1,12 +1,16 @@
 {
-  "name": "webapp",
+  "name": "activbook-flipbook",
+  "version": "1.0.0",
+  "description": "Activbook Interactive Flipbook Catalog",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "wrangler pages dev",
-    "deploy": "npm run build && wrangler pages deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+    "preview": "wrangler pages dev dist",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name activbook-flipbook",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "clean-port": "fuser -k 3000/tcp 2>/dev/null || true",
+    "dev:sandbox": "wrangler pages dev dist --ip 0.0.0.0 --port 3000"
   },
   "dependencies": {
     "hono": "^4.9.5"

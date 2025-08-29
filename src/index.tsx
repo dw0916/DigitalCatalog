@@ -105,8 +105,53 @@ app.get('/admin/upload', (c) => {
 </html>`)
 })
 
-// Main flipbook page - Production Ready Version
-app.get('/', (c) => {
+// Main flipbook page with language support
+app.get('/', async (c) => {
+  const { CATALOG_DB } = c.env
+  const lang = c.req.query('lang') || 'ko'
+  
+  // Try to get catalog from database
+  let catalogPages = []
+  let totalPages = 18
+  
+  if (CATALOG_DB) {
+    try {
+      // Get the latest active catalog for the selected language
+      const catalog = await CATALOG_DB.prepare(`
+        SELECT * FROM catalogs 
+        WHERE language = ? AND status = 'active' 
+        ORDER BY upload_date DESC 
+        LIMIT 1
+      `).bind(lang).first()
+      
+      if (catalog) {
+        // Get pages for this catalog
+        const pages = await CATALOG_DB.prepare(`
+          SELECT * FROM catalog_pages 
+          WHERE catalog_id = ? 
+          ORDER BY page_number
+        `).bind(catalog.id).all()
+        
+        if (pages.results && pages.results.length > 0) {
+          catalogPages = pages.results
+          totalPages = pages.results.length
+        }
+      }
+    } catch (error) {
+      console.error('Database error:', error)
+    }
+  }
+  
+  // Default to static images if no database content
+  if (catalogPages.length === 0) {
+    for (let i = 1; i <= 18; i++) {
+      catalogPages.push({
+        page_number: i,
+        image_url: `/static/catalog-images/page-${String(i).padStart(2, '0')}.jpg`
+      })
+    }
+  }
+  
   return c.html(`<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -128,6 +173,38 @@ app.get('/', (c) => {
     
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;600;700&display=swap');
+        
+        /* Language switcher styles */
+        .lang-switcher {
+            position: fixed;
+            top: 30px;
+            right: 100px;
+            z-index: 1000;
+            display: flex;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            border: none;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .lang-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
         
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -319,6 +396,16 @@ app.get('/', (c) => {
         <h2 class="text-2xl font-bold">카탈로그를 불러오는 중...</h2>
     </div>
 
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button class="lang-btn ${lang === 'ko' ? 'active' : ''}" onclick="switchLanguage('ko')">
+            <i class="fas fa-flag mr-2"></i>한국어
+        </button>
+        <button class="lang-btn ${lang === 'en' ? 'active' : ''}" onclick="switchLanguage('en')">
+            <i class="fas fa-flag-usa mr-2"></i>English
+        </button>
+    </div>
+    
     <!-- Fullscreen Button -->
     <button class="fullscreen-btn" onclick="toggleFullscreen()">
         <i class="fas fa-expand" id="fullscreen-icon"></i>
@@ -374,17 +461,20 @@ app.get('/', (c) => {
 
     <script>
         let currentZoom = 1;
-        const totalPages = 18;
+        const totalPages = ${totalPages};
+        const currentLang = '${lang}';
         let flipbook;
         let imagesLoaded = 0;
+        
+        // Catalog pages data from server
+        const catalogPages = ${JSON.stringify(catalogPages)};
         
         // Preload images with progress tracking
         function preloadImages(callback) {
             const imagePromises = [];
             
-            for (let i = 1; i <= totalPages; i++) {
-                const pageNum = String(i).padStart(2, '0');
-                const imagePath = '/static/catalog-images/page-' + pageNum + '.jpg';
+            catalogPages.forEach((page, index) => {
+                const imagePath = page.image_url;
                 
                 const promise = new Promise((resolve, reject) => {
                     const img = new Image();
@@ -395,13 +485,21 @@ app.get('/', (c) => {
                     };
                     img.onerror = () => {
                         console.error('Failed to load:', imagePath);
-                        resolve(); // Continue even if image fails
+                        // Fallback to default image if available
+                        const pageNum = String(index + 1).padStart(2, '0');
+                        img.src = '/static/catalog-images/page-' + pageNum + '.jpg';
+                        img.onload = () => {
+                            imagesLoaded++;
+                            updateLoadingProgress();
+                            resolve();
+                        };
+                        img.onerror = () => resolve();
                     };
                     img.src = imagePath;
                 });
                 
                 imagePromises.push(promise);
-            }
+            });
             
             Promise.all(imagePromises).then(callback);
         }
@@ -413,17 +511,17 @@ app.get('/', (c) => {
         
         // Initialize flipbook
         function initFlipbook() {
-            // Add pages to flipbook
-            for (let i = 1; i <= totalPages; i++) {
-                const pageNum = String(i).padStart(2, '0');
-                const imagePath = '/static/catalog-images/page-' + pageNum + '.jpg';
-                const pageClass = (i === 1 || i === totalPages) ? 'hard' : '';
+            // Add pages to flipbook using catalog data
+            catalogPages.forEach((page, index) => {
+                const pageNum = index + 1;
+                const imagePath = page.image_url;
+                const pageClass = (pageNum === 1 || pageNum === totalPages) ? 'hard' : '';
                 
                 $('#flipbook').append(
                     '<div class="page ' + pageClass + '" ' +
                     'style="background-image: url(\\'' + imagePath + '\\')"></div>'
                 );
-            }
+            });
             
             // Initialize Turn.js
             flipbook = $('#flipbook').turn({
@@ -550,27 +648,74 @@ app.get('/', (c) => {
             }
         });
         
+        // Language switcher
+        function switchLanguage(lang) {
+            window.location.href = '/?lang=' + lang;
+        }
+        
         // Touch/swipe support for mobile
         let touchStartX = 0;
         let touchEndX = 0;
+        let touchStartY = 0;
+        let touchEndY = 0;
         
-        document.addEventListener('touchstart', function(e) {
-            touchStartX = e.changedTouches[0].screenX;
+        // Add touch support to flipbook container
+        $('#flipbook').on('touchstart', function(e) {
+            touchStartX = e.originalEvent.changedTouches[0].screenX;
+            touchStartY = e.originalEvent.changedTouches[0].screenY;
         });
         
-        document.addEventListener('touchend', function(e) {
-            touchEndX = e.changedTouches[0].screenX;
+        $('#flipbook').on('touchend', function(e) {
+            touchEndX = e.originalEvent.changedTouches[0].screenX;
+            touchEndY = e.originalEvent.changedTouches[0].screenY;
             handleSwipe();
         });
         
         function handleSwipe() {
-            if (touchEndX < touchStartX - 50) {
-                nextPage(); // Swipe left
-            }
-            if (touchEndX > touchStartX + 50) {
-                previousPage(); // Swipe right
+            const diffX = touchEndX - touchStartX;
+            const diffY = touchEndY - touchStartY;
+            
+            // Only handle horizontal swipes
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                if (diffX < -50) {
+                    $('#flipbook').turn('next'); // Swipe left - next page
+                }
+                if (diffX > 50) {
+                    $('#flipbook').turn('previous'); // Swipe right - previous page
+                }
             }
         }
+        
+        // Mouse drag support
+        let isDragging = false;
+        let dragStartX = 0;
+        
+        $('#flipbook').on('mousedown', function(e) {
+            isDragging = true;
+            dragStartX = e.pageX;
+        });
+        
+        $(document).on('mouseup', function(e) {
+            if (isDragging) {
+                const dragEndX = e.pageX;
+                const diffX = dragEndX - dragStartX;
+                
+                if (Math.abs(diffX) > 100) {
+                    if (diffX < 0) {
+                        $('#flipbook').turn('next');
+                    } else {
+                        $('#flipbook').turn('previous');
+                    }
+                }
+                isDragging = false;
+            }
+        });
+        
+        $(document).on('mousemove', function(e) {
+            if (isDragging) {
+                e.preventDefault();
+            }
+        });
         
         // Initialize when document is ready
         $(document).ready(function() {

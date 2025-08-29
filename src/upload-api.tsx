@@ -157,6 +157,12 @@ uploadApi.post('/api/upload/:lang', async (c) => {
       })
     )
     
+    // Invalidate any cached content
+    await CATALOG_KV.put(
+      `catalog:${lang}:version`,
+      timestamp
+    )
+    
     // Also store in version history
     await CATALOG_KV.put(
       `catalog:${lang}:${catalogId}`,

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flipbook Debug</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+    <h1>Flipbook Debug Page</h1>
+    
+    <h2>1. Testing API:</h2>
+    <div id="api-test"></div>
+    
+    <h2>2. Testing First Image:</h2>
+    <div id="image-test"></div>
+    
+    <h2>3. Testing Scripts:</h2>
+    <div id="script-test"></div>
+    
+    <script>
+    $(document).ready(async function() {
+        // Test API
+        try {
+            const response = await fetch('/api/pdf-images');
+            const data = await response.json();
+            $('#api-test').html(`
+                <p style="color: green;">✅ API Working!</p>
+                <p>Total Pages: ${data.totalPages}</p>
+                <p>First Image URL: ${data.images[0].url}</p>
+            `);
+            
+            // Test first image
+            const firstImage = data.images[0].url;
+            $('#image-test').html(`
+                <p>Loading: ${firstImage}</p>
+                <img src="${firstImage}" 
+                     style="max-width: 300px; border: 2px solid #ccc;" 
+                     onload="this.parentElement.innerHTML += '<p style=\"color: green;\">✅ Image loaded!</p>'"
+                     onerror="this.parentElement.innerHTML += '<p style=\"color: red;\">❌ Image failed to load!</p>'">
+            `);
+            
+        } catch (error) {
+            $('#api-test').html(`<p style="color: red;">❌ API Error: ${error.message}</p>`);
+        }
+        
+        // Test scripts
+        $('#script-test').html(`
+            <p>jQuery loaded: ${typeof jQuery !== 'undefined' ? '✅' : '❌'}</p>
+            <p>catalogImages loaded: ${typeof window.catalogImages !== 'undefined' ? '✅' : '❌'}</p>
+            <p>initializeImageFlipbook loaded: ${typeof window.initializeImageFlipbook !== 'undefined' ? '✅' : '❌'}</p>
+        `);
+        
+        // Load scripts
+        $.getScript('/static/pdf-image-loader.js')
+            .done(() => {
+                $('#script-test').append('<p style="color: green;">✅ pdf-image-loader.js loaded</p>');
+            })
+            .fail(() => {
+                $('#script-test').append('<p style="color: red;">❌ pdf-image-loader.js failed</p>');
+            });
+            
+        $.getScript('/static/image-flipbook.js')
+            .done(() => {
+                $('#script-test').append('<p style="color: green;">✅ image-flipbook.js loaded</p>');
+            })
+            .fail(() => {
+                $('#script-test').append('<p style="color: red;">❌ image-flipbook.js failed</p>');
+            });
+    });
+    </script>
+</body>
+</html>

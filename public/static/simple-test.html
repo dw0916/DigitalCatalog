@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Flipbook Test</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="/static/turn.min.js"></script>
+    <style>
+        #flipbook {
+            width: 800px;
+            height: 600px;
+            margin: 20px auto;
+            border: 1px solid #ccc;
+        }
+        .page {
+            background: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center;">Simple Flipbook Test</h1>
+    
+    <div id="flipbook">
+        <!-- We'll add pages here -->
+    </div>
+    
+    <div id="status" style="text-align: center; margin: 20px;"></div>
+    
+    <script>
+    $(document).ready(async function() {
+        const $status = $('#status');
+        const $flipbook = $('#flipbook');
+        
+        $status.html('Loading images from API...');
+        
+        try {
+            // Load images from API
+            const response = await fetch('/api/pdf-images');
+            const data = await response.json();
+            
+            $status.html(`Loaded ${data.images.length} images. Adding to flipbook...`);
+            
+            // Add pages to flipbook
+            data.images.forEach((image, index) => {
+                const pageHtml = `
+                    <div class="page">
+                        <img src="${image.url}" 
+                             alt="Page ${index + 1}"
+                             onload="console.log('✅ Loaded page ${index + 1}')"
+                             onerror="console.error('❌ Failed page ${index + 1}')">
+                    </div>
+                `;
+                $flipbook.append(pageHtml);
+            });
+            
+            // Initialize Turn.js
+            $status.html('Initializing flipbook...');
+            
+            $flipbook.turn({
+                width: 800,
+                height: 600,
+                autoCenter: true,
+                display: 'double',
+                duration: 1000
+            });
+            
+            $status.html(`✅ Flipbook ready! Use arrow keys or click to navigate. Total pages: ${$flipbook.turn('pages')}`);
+            
+        } catch (error) {
+            $status.html(`❌ Error: ${error.message}`);
+            console.error('Error:', error);
+        }
+    });
+    
+    // Keyboard navigation
+    $(document).keydown(function(e) {
+        if (e.keyCode === 37) {
+            $('#flipbook').turn('previous');
+        } else if (e.keyCode === 39) {
+            $('#flipbook').turn('next');
+        }
+    });
+    </script>
+</body>
+</html>

@@ -181,44 +181,69 @@
   
   // Initialize flipbook
   function initFlipbook() {
+    console.log('Initializing flipbook with', config.totalPages, 'pages');
     const $flipbook = $('#flipbook');
+    
+    if (!$flipbook.length) {
+      console.error('Flipbook element not found');
+      return;
+    }
+    
+    // Clear any existing content
+    $flipbook.empty();
     
     // Generate all pages
     for (let i = 1; i <= config.totalPages; i++) {
-      $flipbook.append(generatePageContent(i));
+      const pageContent = generatePageContent(i);
+      $flipbook.append(pageContent);
+    }
+    
+    console.log('Pages generated, initializing Turn.js');
+    
+    // Check if Turn.js is available
+    if (!$.fn.turn) {
+      console.error('Turn.js plugin not available');
+      throw new Error('Turn.js plugin not loaded');
     }
     
     // Initialize Turn.js
-    $flipbook.turn({
-      width: config.isMobile ? window.innerWidth - 32 : 900,
-      height: config.isMobile ? (window.innerWidth - 32) * 1.4 : 600,
-      autoCenter: true,
-      pages: config.totalPages,
-      elevation: 50,
-      gradients: true,
-      duration: 1000,
-      acceleration: true,
-      display: config.isMobile ? 'single' : 'double',
-      when: {
-        turning: function(event, page, pageObject) {
-          updatePageIndicator(page);
-        },
-        turned: function(event, page, pageObject) {
-          updatePageIndicator(page);
-          saveCatalogPosition(page);
+    try {
+      $flipbook.turn({
+        width: config.isMobile ? window.innerWidth - 32 : 900,
+        height: config.isMobile ? (window.innerWidth - 32) * 1.4 : 600,
+        autoCenter: true,
+        pages: config.totalPages,
+        elevation: 50,
+        gradients: true,
+        duration: 1000,
+        acceleration: true,
+        display: config.isMobile ? 'single' : 'double',
+        when: {
+          turning: function(event, page, pageObject) {
+            updatePageIndicator(page);
+          },
+          turned: function(event, page, pageObject) {
+            updatePageIndicator(page);
+            saveCatalogPosition(page);
+          }
         }
+      });
+      
+      console.log('Turn.js initialized successfully');
+      
+      // Make first and last pages hard
+      $flipbook.turn('page', 1).turn('stop');
+      
+      // Load saved position
+      const savedPage = localStorage.getItem('activbook_catalog_page');
+      if (savedPage && savedPage > 1) {
+        setTimeout(() => {
+          $flipbook.turn('page', parseInt(savedPage));
+        }, 500);
       }
-    });
-    
-    // Make first and last pages hard
-    $flipbook.turn('page', 1).turn('stop');
-    
-    // Load saved position
-    const savedPage = localStorage.getItem('activbook_catalog_page');
-    if (savedPage && savedPage > 1) {
-      setTimeout(() => {
-        $flipbook.turn('page', parseInt(savedPage));
-      }, 500);
+    } catch (error) {
+      console.error('Error initializing Turn.js:', error);
+      throw error;
     }
   }
   
@@ -383,30 +408,56 @@
   
   // Initialize application
   $(document).ready(function() {
+    console.log('Document ready, initializing flipbook...');
+    
+    // Check if Turn.js is loaded
+    if (!$.fn.turn) {
+      console.error('Turn.js not loaded, waiting...');
+      // Try to load turn.js again after jQuery is ready
+      setTimeout(() => {
+        if (!$.fn.turn) {
+          console.error('Turn.js still not available');
+          $('#loadingScreen').html('<div class="text-center text-white"><h2>Error loading flipbook</h2><p>Please refresh the page</p></div>');
+          return;
+        }
+        startApplication();
+      }, 1000);
+    } else {
+      startApplication();
+    }
+  });
+  
+  function startApplication() {
+    console.log('Starting flipbook application...');
     // Show loading
     setTimeout(() => {
-      // Initialize flipbook
-      initFlipbook();
-      
-      // Setup event handlers
-      setupEventHandlers();
-      
-      // Hide loading and show content
-      $('#loadingScreen').css('opacity', '0');
-      setTimeout(() => {
-        $('#loadingScreen').hide();
-        $('#header').css('transform', 'translateY(0)');
-        $('#flipbookContainer').css('opacity', '1');
+      try {
+        // Initialize flipbook
+        initFlipbook();
         
-        // Show touch hints on mobile
-        if (config.isMobile) {
-          $('#touchHints').css('opacity', '0.7');
-          setTimeout(() => {
-            $('#touchHints').css('opacity', '0');
-          }, 3000);
-        }
-      }, 500);
-    }, 1500);
-  });
+        // Setup event handlers
+        setupEventHandlers();
+        
+        // Hide loading and show content
+        $('#loadingScreen').css('opacity', '0');
+        setTimeout(() => {
+          $('#loadingScreen').hide();
+          $('#header').css('transform', 'translateY(0)');
+          $('#flipbookContainer').css('opacity', '1');
+          
+          // Show touch hints on mobile
+          if (config.isMobile) {
+            $('#touchHints').css('opacity', '0.7');
+            setTimeout(() => {
+              $('#touchHints').css('opacity', '0');
+            }, 3000);
+          }
+        }, 500);
+      } catch (error) {
+        console.error('Error initializing flipbook:', error);
+        $('#loadingScreen').html('<div class="text-center text-white"><h2>Error initializing</h2><p>' + error.message + '</p></div>');
+      }
+    }, 1000);
+  }
   
 })();

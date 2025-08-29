@@ -1,11 +1,15 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { serveStatic } from 'hono/cloudflare-workers'
+import uploadApp from './upload'
 
 const app = new Hono()
 
 // Enable CORS
 app.use('/api/*', cors())
+
+// Mount upload app
+app.route('/', uploadApp)
 
 // Serve static files
 app.use('/static/*', serveStatic({ root: './public' }))
@@ -19,6 +23,109 @@ app.get('/api/catalog', (c) => {
     totalPages: 18,
     description: '농촌과 도시를 잇는 디지털 상생 커머스 플랫폼',
     services: ['놀고팜', '고향사랑기부제', '로컬푸드 유통']
+  })
+})
+
+// API endpoint for PDF images
+app.get('/api/pdf-images', (c) => {
+  // Local images for Activbook catalog
+  const catalogImages = [
+    {
+      url: '/static/catalog-images/page-01.jpg',
+      title: '표지',
+      description: '액티부키 주식회사 - 농촌과 도시를 잇는 디지털 상생 커머스 플랫폼'
+    },
+    {
+      url: '/static/catalog-images/page-02.jpg',
+      title: '목차',
+      description: 'Contents'
+    },
+    {
+      url: '/static/catalog-images/page-03.jpg',
+      title: 'CEO 메시지',
+      description: '농촌과 도시의 새로운 상생 생태계를 만듭니다'
+    },
+    {
+      url: '/static/catalog-images/page-04.jpg',
+      title: '회사 개요',
+      description: '디지털 상생 커머스 플랫폼의 선도기업'
+    },
+    {
+      url: '/static/catalog-images/page-05.jpg',
+      title: '미션·비전·핵심가치',
+      description: '기업 철학과 핵심 가치'
+    },
+    {
+      url: '/static/catalog-images/page-06.jpg',
+      title: '시장 기회',
+      description: '3대 성장시장의 교차점'
+    },
+    {
+      url: '/static/catalog-images/page-07.jpg',
+      title: '비즈니스 모델',
+      description: '3대 핵심 사업 수익 모델'
+    },
+    {
+      url: '/static/catalog-images/page-08.jpg',
+      title: '플라이휠 구조',
+      description: '고객 LTV 극대화를 위한 비즈니스 선순환 구조'
+    },
+    {
+      url: '/static/catalog-images/page-09.jpg',
+      title: '놀고팜',
+      description: '농촌 관광 통합 플랫폼'
+    },
+    {
+      url: '/static/catalog-images/page-10.jpg',
+      title: '고향사랑기부제',
+      description: '행안부 공식 민간플랫폼 독점적 시장 기회'
+    },
+    {
+      url: '/static/catalog-images/page-11.jpg',
+      title: '로컬푸드 유통',
+      description: '프리미엄 농축산물 Direct-to-Consumer'
+    },
+    {
+      url: '/static/catalog-images/page-12.jpg',
+      title: '성과 지표',
+      description: '핵심 성과 지표'
+    },
+    {
+      url: '/static/catalog-images/page-13.jpg',
+      title: '매출 성장과 전망',
+      description: '연도별 매출 성장 추이'
+    },
+    {
+      url: '/static/catalog-images/page-14.jpg',
+      title: '기술 혁신 전략',
+      description: '데이터 기반 플랫폼으로 미래를 선도합니다'
+    },
+    {
+      url: '/static/catalog-images/page-15.jpg',
+      title: '파트너십 네트워크',
+      description: '전략적 협력 파트너'
+    },
+    {
+      url: '/static/catalog-images/page-16.jpg',
+      title: '전문가 조직',
+      description: '산업 전문가로 구성된 경영진'
+    },
+    {
+      url: '/static/catalog-images/page-17.jpg',
+      title: '투자 포인트 & 미래 로드맵',
+      description: '성장하는 시장의 핵심 플레이어'
+    },
+    {
+      url: '/static/catalog-images/page-18.jpg',
+      title: '연락처',
+      description: 'Contact Us'
+    }
+  ]
+
+  return c.json({
+    success: true,
+    totalPages: catalogImages.length,
+    images: catalogImages
   })
 })
 
@@ -41,9 +148,9 @@ app.get('/', (c) => {
         <!-- Font Awesome -->
         <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
         
-        <!-- Turn.js and jQuery -->
+        <!-- jQuery and Turn.js -->
         <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/4.1.0/turn.min.js"></script>
+        <script src="/static/turn.min.js"></script>
         
         <!-- Custom Styles -->
         <link href="/static/flipbook.css" rel="stylesheet">
@@ -135,6 +242,12 @@ app.get('/', (c) => {
                     
                     <!-- Controls -->
                     <div class="flex items-center space-x-2 md:space-x-4">
+                        <!-- Upload Button -->
+                        <a href="/upload" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                            <i class="fas fa-upload mr-2"></i>
+                            <span class="hidden md:inline">IR 자료 업로드</span>
+                        </a>
+                        
                         <!-- Page Navigation -->
                         <div class="flex items-center bg-gray-100 rounded-lg px-3 py-2">
                             <button id="prevPage" class="p-1 hover:text-blue-600 transition-colors" title="이전 페이지">
@@ -273,9 +386,7 @@ app.get('/', (c) => {
         </div>
         
         <!-- Main Application Scripts -->
-        <script src="/static/flipbook-content.js"></script>
-        <script src="/static/flipbook-pages.js"></script>
-        <script src="/static/flipbook.js"></script>
+        <script src="/static/image-flipbook-v2.js"></script>
     </body>
     </html>
   `)

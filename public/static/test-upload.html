@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="/static/pdf-converter-v2.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .image-item {
+            border: 1px solid #ddd;
+            padding: 5px;
+            text-align: center;
+        }
+        .image-item img {
+            max-width: 100%;
+            height: auto;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>PDF Upload & Storage Test</h1>
+    
+    <div>
+        <input type="file" id="pdfFile" accept=".pdf">
+        <button onclick="testUpload()">Test Upload & Convert</button>
+        <button onclick="checkStorage()">Check Storage</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <button onclick="goToFlipbook()">Go to Flipbook</button>
+    </div>
+    
+    <div id="status"></div>
+    <div id="progress"></div>
+    <div id="images-grid" class="images-grid"></div>
+    
+    <script>
+        // Configure PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.innerHTML = message;
+        }
+        
+        async function testUpload() {
+            const fileInput = document.getElementById('pdfFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showStatus('Please select a PDF file', 'error');
+                return;
+            }
+            
+            if (file.type !== 'application/pdf') {
+                showStatus('Please select a valid PDF file', 'error');
+                return;
+            }
+            
+            showStatus(`Processing ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)...`, 'info');
+            
+            try {
+                // Generate ID
+                const pdfId = 'pdf_' + Date.now() + '_' + Math.random().toString(36).substring(7);
+                
+                // Convert PDF to images
+                const images = await PDFConverter.convertToImages(file, {
+                    scale: 1.2,
+                    imageQuality: 0.8,
+                    maxWidth: 900,
+                    maxHeight: 1200,
+                    onProgress: (progress, current, total) => {
+                        document.getElementById('progress').innerHTML = 
+                            `Converting: ${progress}% (Page ${current}/${total})`;
+                    }
+                });
+                
+                showStatus(`Converted ${images.length} pages. Saving...`, 'info');
+                
+                // Save images
+                const savedImages = await PDFConverter.saveImages(images, pdfId);
+                
+                // Also save to sessionStorage for immediate use
+                sessionStorage.setItem('current_pdf_id', pdfId);
+                sessionStorage.setItem('current_pdf_images', JSON.stringify(savedImages));
+                
+                showStatus(`✅ Success! Saved ${savedImages.length} pages. PDF ID: ${pdfId}`, 'success');
+                
+                // Display preview
+                displayImages(savedImages);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        function displayImages(images) {
+            const grid = document.getElementById('images-grid');
+            grid.innerHTML = '<h3>Preview (showing first 6 pages):</h3>';
+            
+            images.slice(0, 6).forEach(img => {
+                const div = document.createElement('div');
+                div.className = 'image-item';
+                div.innerHTML = `
+                    <p>Page ${img.pageNumber}</p>
+                    <img src="${img.url}" alt="Page ${img.pageNumber}" style="max-height: 200px;">
+                `;
+                grid.appendChild(div);
+            });
+        }
+        
+        async function checkStorage() {
+            // Check sessionStorage
+            const pdfId = sessionStorage.getItem('current_pdf_id');
+            const pdfImages = sessionStorage.getItem('current_pdf_images');
+            
+            if (pdfId && pdfImages) {
+                try {
+                    const images = JSON.parse(pdfImages);
+                    showStatus(`✅ Found PDF in session: ${pdfId} with ${images.length} pages`, 'success');
+                    displayImages(images);
+                } catch (e) {
+                    showStatus('❌ Error parsing session storage', 'error');
+                }
+            } else {
+                showStatus('No PDF in session storage', 'info');
+            }
+            
+            // Check IndexedDB
+            try {
+                const request = indexedDB.open('PDFStorage', 1);
+                request.onsuccess = function(event) {
+                    const db = event.target.result;
+                    const transaction = db.transaction(['pdfImages'], 'readonly');
+                    const store = transaction.objectStore('pdfImages');
+                    const getAllRequest = store.getAll();
+                    
+                    getAllRequest.onsuccess = function() {
+                        const items = getAllRequest.result;
+                        console.log(`IndexedDB contains ${items.length} items`);
+                        if (items.length > 0) {
+                            showStatus(`IndexedDB contains ${items.length} stored items`, 'info');
+                        }
+                    };
+                };
+            } catch (e) {
+                console.error('IndexedDB error:', e);
+            }
+        }
+        
+        function clearStorage() {
+            // Clear sessionStorage
+            sessionStorage.removeItem('current_pdf_id');
+            sessionStorage.removeItem('current_pdf_images');
+            
+            // Clear IndexedDB
+            indexedDB.deleteDatabase('PDFStorage');
+            
+            document.getElementById('images-grid').innerHTML = '';
+            showStatus('✅ Storage cleared', 'success');
+        }
+        
+        function goToFlipbook() {
+            window.location.href = '/';
+        }
+        
+        // Check storage on load
+        window.onload = checkStorage;
+    </script>
+</body>
+</html>

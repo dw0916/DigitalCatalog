@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Flipbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="/static/turn.min.js"></script>
+    <style>
+        #flipbook {
+            width: 900px;
+            height: 600px;
+            margin: 20px auto;
+        }
+        .page {
+            background: white;
+            border: 1px solid #ccc;
+        }
+        .log-entry {
+            font-family: monospace;
+            font-size: 12px;
+            padding: 2px 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .log-error { background: #fee; color: #c00; }
+        .log-success { background: #efe; color: #060; }
+        .log-info { background: #eef; color: #006; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-2xl font-bold mb-4">Flipbook Debug Mode</h1>
+        
+        <div class="bg-white rounded-lg shadow p-4 mb-4">
+            <h2 class="font-bold mb-2">Controls:</h2>
+            <button onclick="loadFromSession()" class="px-4 py-2 bg-blue-500 text-white rounded mr-2">Load from Session</button>
+            <button onclick="loadSampleImages()" class="px-4 py-2 bg-green-500 text-white rounded mr-2">Load Sample Images</button>
+            <button onclick="clearAll()" class="px-4 py-2 bg-red-500 text-white rounded">Clear All</button>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white rounded-lg shadow p-4">
+                <h2 class="font-bold mb-2">Debug Log:</h2>
+                <div id="debugLog" class="h-64 overflow-y-auto border rounded p-2"></div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-4">
+                <h2 class="font-bold mb-2">Session Info:</h2>
+                <div id="sessionInfo" class="h-64 overflow-y-auto"></div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-4 mt-4">
+            <h2 class="font-bold mb-2">Flipbook Container:</h2>
+            <div id="flipbook"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Debug logging
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('debugLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        // Check session storage
+        function checkSession() {
+            const info = document.getElementById('sessionInfo');
+            const pdfId = sessionStorage.getItem('current_pdf_id');
+            const pdfImages = sessionStorage.getItem('current_pdf_images');
+            
+            let html = '<div class="space-y-2">';
+            html += `<p><strong>PDF ID:</strong> ${pdfId || 'None'}</p>`;
+            
+            if (pdfImages) {
+                try {
+                    const images = JSON.parse(pdfImages);
+                    html += `<p><strong>Images Count:</strong> ${images.length}</p>`;
+                    html += '<p><strong>First 3 pages:</strong></p>';
+                    images.slice(0, 3).forEach(img => {
+                        html += `<div class="ml-4 text-sm">`;
+                        html += `<p>Page ${img.pageNumber}: ${img.url ? 'Has URL' : 'No URL'}</p>`;
+                        if (img.url) {
+                            html += `<img src="${img.url}" style="max-width: 100px; max-height: 100px;" 
+                                       onerror="this.style.border='2px solid red'; this.alt='Failed to load'">`;
+                        }
+                        html += `</div>`;
+                    });
+                } catch (e) {
+                    html += `<p class="text-red-500">Error parsing images: ${e.message}</p>`;
+                }
+            } else {
+                html += '<p>No images in session</p>';
+            }
+            
+            html += '</div>';
+            info.innerHTML = html;
+        }
+        
+        // Load from session storage
+        async function loadFromSession() {
+            log('Loading from session storage...', 'info');
+            
+            const pdfId = sessionStorage.getItem('current_pdf_id');
+            const pdfImages = sessionStorage.getItem('current_pdf_images');
+            
+            if (!pdfId || !pdfImages) {
+                log('No PDF in session storage', 'error');
+                return;
+            }
+            
+            try {
+                const images = JSON.parse(pdfImages);
+                log(`Found ${images.length} images in session`, 'success');
+                
+                initFlipbook(images);
+                
+            } catch (e) {
+                log(`Error parsing session data: ${e.message}`, 'error');
+            }
+        }
+        
+        // Load sample images
+        function loadSampleImages() {
+            log('Loading sample images...', 'info');
+            
+            const sampleImages = [];
+            for (let i = 1; i <= 18; i++) {
+                sampleImages.push({
+                    pageNumber: i,
+                    url: `/static/catalog-images/page-${String(i).padStart(2, '0')}.jpg`
+                });
+            }
+            
+            initFlipbook(sampleImages);
+        }
+        
+        // Initialize flipbook
+        function initFlipbook(images) {
+            log(`Initializing flipbook with ${images.length} images`, 'info');
+            
+            const $flipbook = $('#flipbook');
+            $flipbook.empty();
+            
+            // Add pages
+            images.forEach((img, index) => {
+                const pageHtml = `
+                    <div class="page">
+                        <div style="padding: 10px;">
+                            <h3>Page ${img.pageNumber}</h3>
+                            <img src="${img.url}" 
+                                 style="max-width: 100%; max-height: 90%;" 
+                                 onload="log('Page ${img.pageNumber} loaded', 'success')"
+                                 onerror="log('Page ${img.pageNumber} failed: ${img.url}', 'error')">
+                        </div>
+                    </div>
+                `;
+                $flipbook.append(pageHtml);
+            });
+            
+            // Initialize Turn.js
+            try {
+                if ($flipbook.turn) {
+                    $flipbook.turn('destroy');
+                }
+                
+                $flipbook.turn({
+                    width: 900,
+                    height: 600,
+                    autoCenter: true,
+                    display: 'double',
+                    duration: 1000
+                });
+                
+                log(`Turn.js initialized with ${$flipbook.turn('pages')} pages`, 'success');
+                
+            } catch (e) {
+                log(`Turn.js error: ${e.message}`, 'error');
+            }
+        }
+        
+        // Clear all
+        function clearAll() {
+            sessionStorage.removeItem('current_pdf_id');
+            sessionStorage.removeItem('current_pdf_images');
+            $('#flipbook').empty();
+            log('Cleared all data', 'info');
+            checkSession();
+        }
+        
+        // Initialize
+        $(document).ready(function() {
+            log('Page loaded', 'info');
+            log(`jQuery: ${$.fn.jquery}`, 'info');
+            log(`Turn.js: ${typeof $.fn.turn !== 'undefined' ? 'Loaded' : 'Not loaded'}`, 'info');
+            
+            checkSession();
+            
+            // Try to auto-load if session exists
+            if (sessionStorage.getItem('current_pdf_id')) {
+                setTimeout(() => {
+                    log('Auto-loading from session...', 'info');
+                    loadFromSession();
+                }, 1000);
+            }
+        });
+        
+        // Keyboard navigation
+        $(document).keydown(function(e) {
+            if (e.keyCode === 37) {
+                $('#flipbook').turn('previous');
+            } else if (e.keyCode === 39) {
+                $('#flipbook').turn('next');
+            }
+        });
+    </script>
+</body>
+</html>

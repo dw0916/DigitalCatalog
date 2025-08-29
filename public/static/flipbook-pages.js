@@ -1,7 +1,7 @@
 // Page Template Renderers for Activbook Catalog
-const pageRenderers = {
+window.pageRenderers = {
   cover: (data) => `
-    <div class="h-full flex flex-col justify-center items-center text-center bg-gradient-to-br from-blue-900 via-blue-700 to-green-600 text-white relative overflow-hidden">
+    <div class="h-full flex flex-col justify-center items-center text-center bg-gradient-to-br from-blue-900 via-blue-700 to-green-600 text-white relative overflow-hidden p-8">
       <!-- Background Pattern -->
       <div class="absolute inset-0 opacity-10">
         <div class="absolute top-0 right-0 w-96 h-96 bg-white rounded-full -translate-y-1/2 translate-x-1/2"></div>

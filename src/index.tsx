@@ -366,9 +366,9 @@ app.get('/', async (c) => {
         /* Responsive adjustments */
         @media (max-width: 768px) {
             .controls {
-                bottom: 20px;
-                padding: 10px 20px;
-                gap: 15px;
+                bottom: 15px;
+                padding: 8px 15px;
+                gap: 10px;
             }
             
             .controls button {
@@ -377,14 +377,41 @@ app.get('/', async (c) => {
                 font-size: 14px;
             }
             
+            .page-info {
+                font-size: 12px;
+                min-width: 70px;
+            }
+            
             .zoom-controls {
-                top: 20px;
-                right: 20px;
+                top: auto;
+                bottom: 80px;
+                right: 15px;
+                padding: 5px;
+            }
+            
+            .zoom-controls button {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
             }
             
             .fullscreen-btn {
                 top: 20px;
                 left: 20px;
+            }
+            
+            .lang-switcher {
+                top: 20px;
+                right: 15px;
+                transform: scale(0.85);
+            }
+            
+            #flipbook {
+                touch-action: none;
+            }
+            
+            .flipbook-container {
+                padding: 10px;
             }
         }
     </style>
@@ -421,6 +448,9 @@ app.get('/', async (c) => {
         </button>
         <button onclick="resetZoom()" title="원본 크기">
             <i class="fas fa-compress"></i>
+        </button>
+        <button onclick="togglePageMode()" title="페이지 모드 전환" style="margin-top: 10px;">
+            <i class="fas fa-columns" id="pageModeIcon"></i>
         </button>
     </div>
 
@@ -465,6 +495,8 @@ app.get('/', async (c) => {
         const currentLang = '${lang}';
         let flipbook;
         let imagesLoaded = 0;
+        let isMobile = false;
+        let displayMode = 'double';
         
         // Catalog pages data from server
         const catalogPages = ${JSON.stringify(catalogPages)};
@@ -509,8 +541,18 @@ app.get('/', async (c) => {
             $('#loading h2').text('카탈로그를 불러오는 중... ' + percent + '%');
         }
         
+        // Detect mobile device
+        function detectMobile() {
+            return window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        }
+        
         // Initialize flipbook
         function initFlipbook() {
+            // Check if mobile
+            isMobile = detectMobile();
+            if (isMobile) {
+                displayMode = 'single';
+            }
             // Add pages to flipbook using catalog data
             catalogPages.forEach((page, index) => {
                 const pageNum = index + 1;
@@ -525,10 +567,10 @@ app.get('/', async (c) => {
             
             // Initialize Turn.js
             flipbook = $('#flipbook').turn({
-                width: 900,
-                height: 600,
+                width: isMobile ? window.innerWidth - 20 : 900,
+                height: isMobile ? window.innerHeight - 150 : 600,
                 autoCenter: true,
-                display: 'double',
+                display: displayMode,
                 acceleration: true,
                 elevation: 50,
                 gradients: true,
@@ -556,8 +598,25 @@ app.get('/', async (c) => {
         function resizeFlipbook() {
             const width = $(window).width();
             const height = $(window).height();
-            const bookWidth = Math.min(900, width - 40);
-            const bookHeight = Math.min(600, height - 200);
+            
+            // Check if device changed
+            const wasMobile = isMobile;
+            isMobile = detectMobile();
+            
+            // Update display mode if device type changed
+            if (wasMobile !== isMobile) {
+                displayMode = isMobile ? 'single' : 'double';
+                $('#flipbook').turn('display', displayMode);
+            }
+            
+            let bookWidth, bookHeight;
+            if (isMobile) {
+                bookWidth = Math.min(width - 20, 500);
+                bookHeight = Math.min(height - 150, bookWidth * 1.4);
+            } else {
+                bookWidth = Math.min(900, width - 40);
+                bookHeight = Math.min(600, height - 200);
+            }
             
             $('#flipbook').turn('size', bookWidth, bookHeight);
         }
@@ -585,7 +644,7 @@ app.get('/', async (c) => {
         
         // Zoom functions
         function zoomIn() {
-            currentZoom = Math.min(currentZoom + 0.2, 2);
+            currentZoom = Math.min(currentZoom + 0.2, 3);
             $('#flipbook').css('transform', 'scale(' + currentZoom + ')');
         }
         
@@ -597,6 +656,22 @@ app.get('/', async (c) => {
         function resetZoom() {
             currentZoom = 1;
             $('#flipbook').css('transform', 'scale(1)');
+        }
+        
+        // Toggle between single and double page mode
+        function togglePageMode() {
+            displayMode = displayMode === 'double' ? 'single' : 'double';
+            $('#flipbook').turn('display', displayMode);
+            
+            // Update icon
+            if (displayMode === 'single') {
+                $('#pageModeIcon').removeClass('fa-columns').addClass('fa-file');
+            } else {
+                $('#pageModeIcon').removeClass('fa-file').addClass('fa-columns');
+            }
+            
+            // Resize to fit new mode
+            resizeFlipbook();
         }
         
         // Fullscreen function
@@ -717,13 +792,96 @@ app.get('/', async (c) => {
             }
         });
         
+        // Pinch to zoom support for mobile
+        let pinchStartDistance = 0;
+        let lastTouchTime = 0;
+        
+        function initMobileGestures() {
+            const flipbookEl = document.getElementById('flipbook');
+            if (!flipbookEl) return;
+            
+            let touches = [];
+            
+            // Pinch to zoom
+            flipbookEl.addEventListener('touchstart', function(e) {
+                touches = e.touches;
+                if (touches.length === 2) {
+                    e.preventDefault();
+                    const dx = touches[0].clientX - touches[1].clientX;
+                    const dy = touches[0].clientY - touches[1].clientY;
+                    pinchStartDistance = Math.sqrt(dx * dx + dy * dy);
+                }
+            }, { passive: false });
+            
+            flipbookEl.addEventListener('touchmove', function(e) {
+                if (e.touches.length === 2) {
+                    e.preventDefault();
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const currentDistance = Math.sqrt(dx * dx + dy * dy);
+                    const scale = currentDistance / pinchStartDistance;
+                    const newZoom = Math.max(0.5, Math.min(3, currentZoom * scale));
+                    $('#flipbook').css('transform', 'scale(' + newZoom + ')');
+                }
+            }, { passive: false });
+            
+            flipbookEl.addEventListener('touchend', function(e) {
+                if (touches.length === 2) {
+                    // Update current zoom level
+                    const transform = $('#flipbook').css('transform');
+                    if (transform && transform !== 'none') {
+                        const matrix = transform.match(/matrix.*\((.+)\)/);
+                        if (matrix) {
+                            const values = matrix[1].split(', ');
+                            currentZoom = parseFloat(values[0]);
+                        }
+                    }
+                }
+                touches = [];
+                
+                // Double tap to zoom
+                const currentTime = new Date().getTime();
+                const tapLength = currentTime - lastTouchTime;
+                if (tapLength < 300 && tapLength > 0) {
+                    e.preventDefault();
+                    if (currentZoom === 1) {
+                        currentZoom = 2;
+                    } else {
+                        currentZoom = 1;
+                    }
+                    $('#flipbook').css('transform', 'scale(' + currentZoom + ')');
+                }
+                lastTouchTime = currentTime;
+            });
+        }
+        
+        // Mouse wheel zoom
+        $('#flipbook').on('wheel', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                const delta = e.originalEvent.deltaY;
+                if (delta < 0) {
+                    currentZoom = Math.min(currentZoom + 0.1, 3);
+                } else {
+                    currentZoom = Math.max(currentZoom - 0.1, 0.5);
+                }
+                $('#flipbook').css('transform', 'scale(' + currentZoom + ')');
+            }
+        });
+        
         // Initialize when document is ready
         $(document).ready(function() {
             $('#total-pages').text(totalPages);
             
             // Preload images then initialize flipbook
             preloadImages(function() {
-                setTimeout(initFlipbook, 500); // Small delay for smooth transition
+                setTimeout(function() {
+                    initFlipbook();
+                    // Initialize mobile gestures after flipbook is ready
+                    if (detectMobile()) {
+                        initMobileGestures();
+                    }
+                }, 500);
             });
         });
     </script>

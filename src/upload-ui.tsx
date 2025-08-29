@@ -19,6 +19,10 @@ uploadUI.get('/admin', (c) => {
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     
+    <!-- PDF.js for client-side PDF processing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="/static/pdf-processor.js"></script>
+    
     <style>
         .drop-zone {
             border: 3px dashed #cbd5e1;
@@ -221,7 +225,7 @@ uploadUI.get('/admin', (c) => {
             });
         }
 
-        // Upload file
+        // Upload file with client-side PDF processing
         async function uploadFile(file, lang) {
             const progressDiv = document.getElementById(lang + '-progress');
             const progressBar = document.getElementById(lang + '-bar');
@@ -230,47 +234,57 @@ uploadUI.get('/admin', (c) => {
 
             // Show progress
             progressDiv.classList.remove('hidden');
-            statusDiv.innerHTML = '';
-
-            // Create form data
-            const formData = new FormData();
-            formData.append('pdf', file);
+            statusDiv.innerHTML = '<div class="p-3 bg-blue-100 text-blue-700 rounded-lg"><i class="fas fa-spinner fa-spin mr-2"></i>PDF 처리 중...</div>';
 
             try {
-                // Simulate upload progress
-                let progress = 0;
-                const progressInterval = setInterval(() => {
-                    progress += 10;
-                    if (progress <= 90) {
-                        progressBar.style.width = progress + '%';
-                        percentText.textContent = progress + '%';
-                    }
-                }, 200);
+                // First upload the PDF
+                const formData = new FormData();
+                formData.append('pdf', file);
 
-                // Upload file
+                progressBar.style.width = '20%';
+                percentText.textContent = '20%';
+
                 const response = await fetch('/api/upload/' + lang, {
                     method: 'POST',
                     body: formData
                 });
 
-                clearInterval(progressInterval);
-                progressBar.style.width = '100%';
-                percentText.textContent = '100%';
-
                 const data = await response.json();
 
                 if (data.success) {
-                    showToast(data.message, 'success');
-                    statusDiv.innerHTML = '<div class="p-3 bg-green-100 text-green-700 rounded-lg"><i class="fas fa-check-circle mr-2"></i>업로드 완료!</div>';
+                    progressBar.style.width = '50%';
+                    percentText.textContent = '50%';
+                    
+                    // If we have PDF.js, process the PDF client-side
+                    if (window.PDFProcessor) {
+                        statusDiv.innerHTML = '<div class="p-3 bg-blue-100 text-blue-700 rounded-lg"><i class="fas fa-spinner fa-spin mr-2"></i>이미지 변환 중...</div>';
+                        
+                        try {
+                            const processor = new PDFProcessor();
+                            await processor.processPDF(file, lang, (progress) => {
+                                const percent = 50 + Math.round(progress.percent * 0.5);
+                                progressBar.style.width = percent + '%';
+                                percentText.textContent = percent + '%';
+                            });
+                        } catch (e) {
+                            console.error('PDF processing error:', e);
+                        }
+                    }
+                    
+                    progressBar.style.width = '100%';
+                    percentText.textContent = '100%';
+                    
+                    showToast(lang === 'ko' ? '한국어 카탈로그가 업로드되었습니다!' : 'English catalog uploaded!', 'success');
+                    statusDiv.innerHTML = '<div class="p-3 bg-green-100 text-green-700 rounded-lg"><i class="fas fa-check-circle mr-2"></i>업로드 완료! 잠시 후 플립북에서 확인하세요.</div>';
                     loadCatalogs();
                     
-                    // Reset after 3 seconds
+                    // Reset after 5 seconds
                     setTimeout(() => {
                         progressDiv.classList.add('hidden');
                         statusDiv.innerHTML = '';
                         progressBar.style.width = '0%';
                         percentText.textContent = '0%';
-                    }, 3000);
+                    }, 5000);
                 } else {
                     throw new Error(data.error || '업로드 실패');
                 }

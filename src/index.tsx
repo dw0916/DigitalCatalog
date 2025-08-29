@@ -22,6 +22,76 @@ app.get('/api/catalog', (c) => {
   })
 })
 
+// Admin upload page
+app.get('/admin/upload', (c) => {
+  return c.html(`<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>액티부키 | 관리자 업로드</title>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .drop-zone {
+            border: 3px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.dragover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i>
+                        카탈로그 업로드
+                    </h1>
+                    <p class="text-sm text-gray-500">PDF 파일을 업로드하여 플립북을 업데이트하세요</p>
+                </div>
+                <a href="/" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-book mr-2"></i>플립북 보기
+                </a>
+            </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <div class="drop-zone rounded-xl p-12 text-center">
+                <i class="fas fa-file-pdf text-6xl text-gray-400 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">PDF 파일 업로드</h3>
+                <p class="text-gray-500 mb-4">파일을 드래그하거나 클릭하여 선택하세요</p>
+                <input type="file" id="file-input" class="hidden" accept="application/pdf">
+                <button onclick="document.getElementById('file-input').click()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-upload mr-2"></i>파일 선택
+                </button>
+            </div>
+            
+            <div class="mt-6 p-4 bg-yellow-50 rounded-lg">
+                <p class="text-sm text-yellow-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>참고:</strong> 현재는 데모 버전으로 실제 업로드 기능은 비활성화되어 있습니다.
+                    Cloudflare Workers는 파일 시스템 접근이 제한되어 있어 R2 또는 외부 스토리지 연동이 필요합니다.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>`)
+})
+
 // Main flipbook page - Production Ready Version
 app.get('/', (c) => {
   return c.html(`<!DOCTYPE html>

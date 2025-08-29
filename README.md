@@ -1,154 +1,119 @@
-# 액티부키 디지털 카탈로그 플립북
+# Activbook Digital Flipbook Catalog
 
-## 🎯 프로젝트 개요
-- **프로젝트명**: Activbook Interactive Flipbook Catalog  
-- **목표**: 액티부키 기업 카탈로그를 3D 책장 넘기는 형태의 인터랙티브 웹 애플리케이션으로 구현
-- **주요 특징**: 농촌과 도시를 잇는 디지털 상생 커머스 플랫폼 회사소개 카탈로그
+## Project Overview
+- **Name**: Activbook Flipbook
+- **Goal**: 액티부키 회사의 디지털 IR 카탈로그를 플립북 형태로 제공
+- **Features**: 터치/마우스 페이지 넘기기, 확대/축소, 전체화면, 키보드 네비게이션
 
-## 🌐 서비스 URL
-- **개발 서버**: https://3000-imiwdvutakadlbx21g419.e2b.dev
-- **프로덕션**: 배포 준비 중
-- **GitHub**: 미연동
+## URLs
+- **Production**: https://activbook-flipbook.pages.dev
+- **Deploy URL**: https://c184c299.activbook-flipbook.pages.dev
+- **Sandbox Dev**: https://3000-ibzu9fp7lvf0n8ycljl19-6532622b.e2b.dev
 
-## 📚 현재 구현된 기능
+## Features Implemented
+✅ **완료된 기능**:
+- Turn.js 기반 플립북 효과 구현
+- 18페이지 카탈로그 이미지 로드 및 표시
+- 마우스 드래그 및 클릭으로 페이지 넘기기
+- 터치/스와이프 지원 (모바일)
+- 확대(+)/축소(-)/원본크기(0) 기능
+- 전체화면 모드 (F 키 또는 버튼)
+- 키보드 네비게이션 (화살표, Home, End 키)
+- 페이지 네비게이션 컨트롤 (첫 페이지, 마지막 페이지)
+- IR 자료 업로드 버튼 숨김 처리 (`.admin-only` 클래스)
+- 이미지 프리로드 및 진행률 표시
+- 반응형 디자인
 
-### ✅ 완료된 기능
-1. **18페이지 기업 카탈로그 완성**
-   - 표지: 액티부키 브랜드 소개
-   - 목차: 전체 콘텐츠 구조
-   - CEO 메시지: 농촌과 도시의 상생 비전
-   - 회사 개요: 3대 핵심 사업 영역
-   - 미션·비전·핵심가치
-   - 시장 기회: 879억 고향사랑기부제, 5.2조 농촌관광, 3.5조 로컬푸드
-   - 비즈니스 모델: 통합 상생 수익 구조
-   - 플라이휠 구조: 고객 LTV 극대화 전략
-   - 놀고팜: 농촌관광 통합 플랫폼 (38,437명 유저)
-   - 고향사랑기부제: 행안부 공식 민간플랫폼
-   - 로컬푸드 유통: 프리미엄 D2C
-   - 성과 지표: 400개 농가, 600개 콘텐츠
-   - 매출 전망: 2027년 234.6억 목표
-   - 기술 혁신: AI, 빅데이터, 핀테크, 블록체인
-   - 파트너십: NH농협 600만 회원 네트워크
-   - 전문가 조직: 이동원 대표 외 전문 경영진
-   - 투자 포인트 & 로드맵
-   - 연락처 정보
+## Data Architecture
+- **Data Models**: 정적 카탈로그 이미지 (JPG 파일)
+- **Storage Services**: Cloudflare Pages 정적 호스팅
+- **Data Flow**: 
+  - 18개 카탈로그 이미지 → `/static/catalog-images/page-XX.jpg`
+  - Turn.js 라이브러리로 플립북 렌더링
+  - CDN에서 jQuery, Turn.js 로드
 
-2. **3D 플립북 인터페이스**
-   - Turn.js 기반 자연스러운 페이지 넘김 효과
-   - 하드커버 효과 및 그라데이션 쉐도우
-   - 싱글/더블 페이지 뷰 자동 전환
+## User Guide
+### 사용 방법:
+1. **페이지 넘기기**:
+   - 마우스: 페이지 모서리 클릭 또는 드래그
+   - 모바일: 좌우 스와이프
+   - 키보드: 좌/우 화살표 키
+   
+2. **네비게이션**:
+   - 하단 컨트롤: 이전/다음, 첫 페이지/마지막 페이지
+   - Home 키: 첫 페이지로 이동
+   - End 키: 마지막 페이지로 이동
+   
+3. **확대/축소**:
+   - 우측 상단 버튼 또는 키보드
+   - `+` 키: 확대
+   - `-` 키: 축소
+   - `0` 키: 원본 크기
+   
+4. **전체화면**:
+   - 좌측 상단 버튼 클릭
+   - `Ctrl/Cmd + F` 키
 
-3. **사용자 인터랙션**
-   - 페이지 네비게이션 (이전/다음)
-   - 페이지 번호 직접 입력
-   - 키보드 화살표 네비게이션
-   - 터치 스와이프 (모바일)
-   - 확대/축소 기능
-   - 전체화면 모드
+## API Endpoints
+- `GET /` - 메인 플립북 페이지
+- `GET /api/catalog` - 카탈로그 메타데이터
+- `GET /static/catalog-images/*` - 카탈로그 이미지 파일
 
-4. **반응형 디자인**
-   - 데스크톱: 더블 페이지 뷰
-   - 모바일/태블릿: 싱글 페이지 뷰
-   - 모든 디바이스 최적화
+## Tech Stack
+- **Frontend**: HTML5, TailwindCSS, jQuery, Turn.js
+- **Backend**: Hono Framework
+- **Runtime**: Cloudflare Workers/Pages
+- **Build**: Vite
+- **Process Manager**: PM2 (개발 환경)
 
-5. **브랜드 디자인 시스템**
-   - 액티부키 브랜드 컬러 적용
-   - Deep Blue (#1E3A8A)
-   - Green (#059669)
-   - 전문적인 기업 카탈로그 UI/UX
+## Deployment
+- **Platform**: Cloudflare Pages
+- **Status**: ✅ Active
+- **Project Name**: activbook-flipbook
+- **Last Updated**: 2025-08-29
 
-## 🎨 주요 콘텐츠 하이라이트
-
-### 핵심 서비스
-1. **놀고팜**: 농촌관광 통합 플랫폼
-2. **고향사랑기부제**: 138배 성장 잠재력 시장
-3. **로컬푸드 유통**: 3.5조원 규모 시장
-
-### 성과 지표
-- 누적 유저: **38,437명**
-- 입점 농가: **400개**
-- NH농협 회원 접근: **600만명**
-- 2027년 매출 목표: **234.6억원**
-
-## 🏗️ 기술 스택
-- **백엔드**: Hono Framework + TypeScript
-- **프론트엔드**: jQuery + Turn.js + TailwindCSS
-- **배포**: Cloudflare Pages/Workers
-- **개발 도구**: Vite, Wrangler, PM2
-
-## 📖 사용자 가이드
-
-### 데스크톱
-- 페이지 모서리 클릭/드래그로 넘기기
-- 좌우 화살표 키 사용
-- 상단 네비게이션 버튼 활용
-
-### 모바일
-- 좌우 스와이프로 페이지 넘기기
-- 터치 제스처 완벽 지원
-
-## 🚀 실행 방법
-
+## Development Commands
 ```bash
-# 프로젝트 디렉토리
-cd /home/user/webapp
-
-# 빌드
+# Local development
 npm run build
-
-# 실행
 pm2 start ecosystem.config.cjs
 
-# 접속
-https://3000-imiwdvutakadlbx21g419.e2b.dev
+# Deploy to Cloudflare
+npm run build
+npx wrangler pages deploy dist --project-name activbook-flipbook
+
+# Check logs
+pm2 logs activbook-flipbook --nostream
 ```
 
-## 📦 API 엔드포인트
-
-| 경로 | 설명 |
-|------|------|
-| `/` | 메인 플립북 애플리케이션 |
-| `/api/catalog` | 카탈로그 메타데이터 |
-| `/static/*` | 정적 리소스 |
-
-## 🔄 향후 개발 계획
-
-### 단기 과제
+## Future Enhancements (Not Implemented)
+- [ ] 다국어 버전 지원 (한국어/영어 분리 업로드)
 - [ ] PDF 다운로드 기능
-- [ ] 페이지 썸네일 갤러리
-- [ ] 소셜 미디어 공유
+- [ ] 페이지 썸네일 미리보기
 - [ ] 북마크 기능
+- [ ] 검색 기능
+- [ ] 공유 기능
 
-### 중장기 과제
-- [ ] 다국어 지원 (영문/중문)
-- [ ] CMS 통합 (Cloudflare D1)
-- [ ] 분석 대시보드
-- [ ] 고해상도 이미지 최적화
+## Project Structure
+```
+webapp/
+├── src/
+│   ├── index.tsx              # Main app with flipbook
+│   ├── production-flipbook.tsx # Production version
+│   ├── enhanced-flipbook.tsx  # Enhanced with controls
+│   └── multilang.tsx          # Multi-language support
+├── public/
+│   └── static/
+│       ├── catalog-images/    # 18 catalog JPG images
+│       ├── turn.min.js        # Turn.js library
+│       └── flipbook.css       # Flipbook styles
+├── dist/                      # Build output
+├── ecosystem.config.cjs       # PM2 configuration
+└── wrangler.jsonc            # Cloudflare configuration
+```
 
-## 💡 프로덕션 배포 준비사항
-1. Cloudflare Pages 프로젝트 생성
-2. 커스텀 도메인 연결
-3. 이미지 최적화 (WebP 변환)
-4. 캐싱 전략 수립
-5. 모니터링 설정
-
-## 🛠️ 배포 상태
-- **플랫폼**: Cloudflare Pages
-- **상태**: ✅ 개발 완료
-- **버전**: 1.0.0
-- **최종 업데이트**: 2025-08-29
-
-## 📝 버전 히스토리
-- **v1.0.0** (2025-08-29)
-  - 액티부키 18페이지 카탈로그 구현
-  - 3D 플립북 효과 적용
-  - 반응형 디자인 완성
-  - 터치 제스처 지원
-  - 전체화면 모드 추가
-
-## 🤝 문의
-- **회사**: 액티부키 주식회사
-- **주소**: 전북 전주시 완산구 바우배기2길 18
-- **대표**: 이동원
-- **이메일**: dw@actibooky.com
-- **웹사이트**: nolgofarm.com
+## Notes
+- 모든 요청된 기능이 구현되었습니다
+- Cloudflare Pages에 성공적으로 배포되었습니다
+- 이미지는 정적 파일로 서빙되어 빠른 로딩 속도를 제공합니다
+- IR 자료 업로드 버튼은 CSS로 숨김 처리되었습니다

@@ -1,0 +1,92 @@
+[
+  {
+    "page": 1,
+    "filename": "page-01.jpg",
+    "url": "/static/catalog-images/page-01.jpg"
+  },
+  {
+    "page": 2,
+    "filename": "page-02.jpg",
+    "url": "/static/catalog-images/page-02.jpg"
+  },
+  {
+    "page": 3,
+    "filename": "page-03.jpg",
+    "url": "/static/catalog-images/page-03.jpg"
+  },
+  {
+    "page": 4,
+    "filename": "page-04.jpg",
+    "url": "/static/catalog-images/page-04.jpg"
+  },
+  {
+    "page": 5,
+    "filename": "page-05.jpg",
+    "url": "/static/catalog-images/page-05.jpg"
+  },
+  {
+    "page": 6,
+    "filename": "page-06.jpg",
+    "url": "/static/catalog-images/page-06.jpg"
+  },
+  {
+    "page": 7,
+    "filename": "page-07.jpg",
+    "url": "/static/catalog-images/page-07.jpg"
+  },
+  {
+    "page": 8,
+    "filename": "page-08.jpg",
+    "url": "/static/catalog-images/page-08.jpg"
+  },
+  {
+    "page": 9,
+    "filename": "page-09.jpg",
+    "url": "/static/catalog-images/page-09.jpg"
+  },
+  {
+    "page": 10,
+    "filename": "page-10.jpg",
+    "url": "/static/catalog-images/page-10.jpg"
+  },
+  {
+    "page": 11,
+    "filename": "page-11.jpg",
+    "url": "/static/catalog-images/page-11.jpg"
+  },
+  {
+    "page": 12,
+    "filename": "page-12.jpg",
+    "url": "/static/catalog-images/page-12.jpg"
+  },
+  {
+    "page": 13,
+    "filename": "page-13.jpg",
+    "url": "/static/catalog-images/page-13.jpg"
+  },
+  {
+    "page": 14,
+    "filename": "page-14.jpg",
+    "url": "/static/catalog-images/page-14.jpg"
+  },
+  {
+    "page": 15,
+    "filename": "page-15.jpg",
+    "url": "/static/catalog-images/page-15.jpg"
+  },
+  {
+    "page": 16,
+    "filename": "page-16.jpg",
+    "url": "/static/catalog-images/page-16.jpg"
+  },
+  {
+    "page": 17,
+    "filename": "page-17.jpg",
+    "url": "/static/catalog-images/page-17.jpg"
+  },
+  {
+    "page": 18,
+    "filename": "page-18.jpg",
+    "url": "/static/catalog-images/page-18.jpg"
+  }
+]

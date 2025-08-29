@@ -1,0 +1,19 @@
+name = "activbook-flipbook"
+compatibility_date = "2025-08-29"
+pages_build_output_dir = "./dist"
+
+[site]
+bucket = "./dist"
+
+[[routes]]
+version = 1
+include = ["/*"]
+exclude = [
+  "*.jpg",
+  "*.jpeg", 
+  "*.png",
+  "*.gif",
+  "*.svg",
+  "*.css",
+  "*.js"
+]

@@ -14,9 +14,11 @@ app.use('/assets/*', serveStatic({ root: './public' }))
 // API endpoint for catalog data
 app.get('/api/catalog', (c) => {
   return c.json({
-    company: 'Activbook',
-    totalPages: 20,
-    pages: generateCatalogPages()
+    company: '액티부키',
+    companyEn: 'Activbook',
+    totalPages: 18,
+    description: '농촌과 도시를 잇는 디지털 상생 커머스 플랫폼',
+    services: ['놀고팜', '고향사랑기부제', '로컬푸드 유통']
   })
 })
 
@@ -139,8 +141,8 @@ app.get('/', (c) => {
                                 <i class="fas fa-chevron-left"></i>
                             </button>
                             <span class="mx-3 text-sm font-medium">
-                                <input id="currentPageInput" type="number" min="1" max="20" value="1" class="w-12 text-center bg-transparent outline-none focus:bg-white focus:rounded px-1" />
-                                <span class="text-gray-500"> / 20</span>
+                                <input id="currentPageInput" type="number" min="1" max="18" value="1" class="w-12 text-center bg-transparent outline-none focus:bg-white focus:rounded px-1" />
+                                <span class="text-gray-500"> / 18</span>
                             </span>
                             <button id="nextPage" class="p-1 hover:text-blue-600 transition-colors" title="다음 페이지">
                                 <i class="fas fa-chevron-right"></i>
@@ -270,42 +272,15 @@ app.get('/', (c) => {
             </div>
         </div>
         
-        <!-- Main Application Script -->
+        <!-- Main Application Scripts -->
+        <script src="/static/flipbook-content.js"></script>
+        <script src="/static/flipbook-pages.js"></script>
         <script src="/static/flipbook.js"></script>
     </body>
     </html>
   `)
 })
 
-// Generate catalog pages data
-function generateCatalogPages() {
-  const pages = []
-  const sections = [
-    { title: '표지', content: 'Activbook Digital Solutions', pageCount: 1 },
-    { title: '회사 소개', content: '혁신적인 디지털 솔루션 기업', pageCount: 3 },
-    { title: '핵심 가치', content: '고객 중심, 혁신, 협력', pageCount: 2 },
-    { title: '서비스', content: '디지털 트랜스포메이션 서비스', pageCount: 4 },
-    { title: '제품 포트폴리오', content: 'SaaS 솔루션 및 플랫폼', pageCount: 4 },
-    { title: '성공 사례', content: '고객 성공 스토리', pageCount: 3 },
-    { title: '파트너십', content: '글로벌 파트너 네트워크', pageCount: 2 },
-    { title: '연락처', content: '함께 성장하는 파트너', pageCount: 1 }
-  ]
-  
-  let pageNumber = 1
-  sections.forEach(section => {
-    for (let i = 0; i < section.pageCount; i++) {
-      pages.push({
-        pageNumber,
-        section: section.title,
-        title: section.title + (section.pageCount > 1 ? ` ${i + 1}` : ''),
-        content: section.content,
-        imageUrl: `/assets/pages/page-${pageNumber}.jpg`
-      })
-      pageNumber++
-    }
-  })
-  
-  return pages
-}
+
 
 export default app

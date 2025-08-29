@@ -4,7 +4,7 @@
   
   // Configuration
   const config = {
-    totalPages: 20,
+    totalPages: 18,
     currentZoom: 100,
     zoomLevels: [75, 100, 125, 150],
     isFullscreen: false,
@@ -13,8 +13,8 @@
     touchStartY: null
   };
   
-  // Page content templates
-  const pageTemplates = {
+  // Use external page templates from flipbook-pages.js
+  const pageTemplates = window.pageRenderers || {
     cover: (data) => `
       <div class="h-full flex flex-col justify-center items-center text-center bg-gradient-to-br from-blue-600 to-green-600 text-white">
         <div class="mb-8">
@@ -150,33 +150,25 @@
     `
   };
   
-  // Generate page content
+  // Generate page content from catalog data
   function generatePageContent(pageNum) {
-    const templates = [
-      { type: 'cover', title: '표지' },
-      { type: 'intro', title: '회사 소개' },
-      { type: 'intro', title: '비전과 미션' },
-      { type: 'intro', title: '핵심 가치' },
-      { type: 'service', title: '서비스 - 디지털 트랜스포메이션' },
-      { type: 'service', title: '서비스 - 클라우드 & 인프라' },
-      { type: 'service', title: '서비스 - 컨설팅' },
-      { type: 'service', title: '서비스 - 기술 지원' },
-      { type: 'product', title: '제품 포트폴리오 1' },
-      { type: 'product', title: '제품 포트폴리오 2' },
-      { type: 'product', title: '제품 포트폴리오 3' },
-      { type: 'product', title: '제품 포트폴리오 4' },
-      { type: 'intro', title: '성공 사례 1' },
-      { type: 'intro', title: '성공 사례 2' },
-      { type: 'intro', title: '성공 사례 3' },
-      { type: 'intro', title: '파트너십' },
-      { type: 'intro', title: '글로벌 네트워크' },
-      { type: 'intro', title: '인증 및 수상' },
-      { type: 'intro', title: '사회공헌 활동' },
-      { type: 'contact', title: '연락처' }
-    ];
+    // Use external catalog content
+    const catalogData = window.catalogContent || { pages: [] };
+    const pageData = catalogData.pages[pageNum - 1];
     
-    const pageData = templates[pageNum - 1] || { type: 'intro', title: `페이지 ${pageNum}` };
-    const template = pageTemplates[pageData.type] || pageTemplates.intro;
+    if (!pageData) {
+      return `
+        <div class="page ${pageNum % 2 === 0 ? 'even' : 'odd'}">
+          <div class="page-gradient"></div>
+          <div class="h-full flex items-center justify-center">
+            <p class="text-gray-400">페이지 ${pageNum}</p>
+          </div>
+          <span class="page-number">${pageNum}</span>
+        </div>
+      `;
+    }
+    
+    const template = pageTemplates[pageData.type] || pageTemplates.cover;
     
     return `
       <div class="page ${pageNum % 2 === 0 ? 'even' : 'odd'}">

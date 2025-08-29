@@ -5,26 +5,28 @@
   "pages_build_output_dir": "./dist",
   "compatibility_flags": [
     "nodejs_compat"
+  ],
+  // R2 Storage for catalog PDFs and images
+  "r2_buckets": [
+    {
+      "binding": "CATALOG_BUCKET",
+      "bucket_name": "activbook-catalogs"
+    }
+  ],
+  // KV for metadata and catalog versions
+  "kv_namespaces": [
+    {
+      "binding": "CATALOG_KV",
+      "id": "d0d4f1beb2d7402ea90afff0fab338da",
+      "preview_id": "6f55d63d5e434cad8a127da0c392fa02"
+    }
+  ],
+  // D1 Database for catalog management
+  "d1_databases": [
+    {
+      "binding": "CATALOG_DB",
+      "database_name": "activbook-catalog-db",
+      "database_id": "a96a5f8c-4339-4312-89b0-d1583aeec00f"
+    }
   ]
-  // Storage bindings commented out for now - need to create actual resources
-  // "r2_buckets": [
-  //   {
-  //     "binding": "CATALOG_BUCKET",
-  //     "bucket_name": "activbook-catalogs"
-  //   }
-  // ],
-  // "kv_namespaces": [
-  //   {
-  //     "binding": "CATALOG_KV",
-  //     "id": "YOUR_KV_ID_HERE",
-  //     "preview_id": "YOUR_PREVIEW_KV_ID_HERE"
-  //   }
-  // ],
-  // "d1_databases": [
-  //   {
-  //     "binding": "CATALOG_DB",
-  //     "database_name": "activbook-catalog-db",
-  //     "database_id": "YOUR_D1_ID_HERE"
-  //   }
-  // ]
 }

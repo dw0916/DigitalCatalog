@@ -3,14 +3,21 @@ import { cors } from 'hono/cors'
 import { serveStatic } from 'hono/cloudflare-workers'
 import uploadApi from './upload-api'
 import uploadUI from './upload-ui'
+import pdfProcessor from './pdf-processor'
+import auth, { authMiddleware } from './auth'
 
 const app = new Hono()
 
 // Enable CORS
 app.use('/api/*', cors())
 
-// Mount upload API and UI
+// Mount components
 app.route('/', uploadApi)
+app.route('/', pdfProcessor)
+app.route('/', auth)
+
+// Protected admin route
+app.use('/admin', authMiddleware)
 app.route('/', uploadUI)
 
 // Serve static files - CRITICAL for Cloudflare Pages
